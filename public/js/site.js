@@ -134,7 +134,12 @@
     return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(e.title) + '&dates=' + d + '/' + d2 + '&details=' + encodeURIComponent((e.time ? 'Time: ' + e.time + '\n' : '') + 'https://nneighbor.org/events.html') + (e.location ? '&location=' + encodeURIComponent(e.location) : '');
   }
   var cal = { y: now.getFullYear(), m: now.getMonth(), f: 'all' };
-  try { var jm = sessionStorage.getItem('nniCalMonth'); if (jm) { cal.y = +jm.slice(0, 4); cal.m = +jm.slice(5, 7) - 1; sessionStorage.removeItem('nniCalMonth'); } } catch (x) {}
+  var slugOf = function (e) { return (e.date.slice(0, 7) + '-' + e.title).toLowerCase().replace(/&/g, ' and ').replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80); };
+  var linkTarget = (location.hash || '').slice(1);
+  var qm = (location.search.match(/[?&]month=(\d{4})-(\d{2})/) || []);
+  if (!qm.length && linkTarget) { var hit = EVENTS.filter(function (e) { return slugOf(e) === linkTarget; })[0]; if (hit) qm = [0, hit.date.slice(0, 4), hit.date.slice(5, 7)]; }
+  if (qm.length) { cal.y = +qm[1]; cal.m = +qm[2] - 1; }
+  else try { var jm = sessionStorage.getItem('nniCalMonth'); if (jm) { cal.y = +jm.slice(0, 4); cal.m = +jm.slice(5, 7) - 1; sessionStorage.removeItem('nniCalMonth'); } } catch (x) {}
   var key = function (y, m) { return y + '-' + String(m + 1).padStart(2, '0'); };
   var areasOf = function (e) { return [].concat(e.area); };
   var pass = function (e) { return cal.f === 'all' || areasOf(e).indexOf(cal.f) >= 0; };
@@ -157,6 +162,7 @@
   $('#cal-next').addEventListener('click', function () { var d = new Date(cal.y, cal.m + 1, 1); cal.y = d.getFullYear(); cal.m = d.getMonth(); renderCal(); });
 
   function renderCal() {
+    try { var mk = cal.y + '-' + String(cal.m + 1).padStart(2, '0'); if (linkTarget && linkTarget.slice(0, 7) !== mk) linkTarget = ''; history.replaceState(null, '', location.pathname + '?month=' + mk + (linkTarget ? '#' + linkTarget : '')); } catch (x) {}
     var ym = key(cal.y, cal.m), cur = key(now.getFullYear(), now.getMonth());
     var p = new Date(cal.y, cal.m - 1, 1), n = new Date(cal.y, cal.m + 1, 1);
     $('#cal-month').textContent = MONTHS[cal.m] + ' ' + cal.y;
@@ -195,16 +201,24 @@
       return '<div class="cal-day"><div class="stack" style="gap:4px"><span class="mono" style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#004AAD">' + d.dow + '</span><span class="serif" style="font-size:clamp(34px,3.4vw,48px);line-height:1">' + d.num + '</span></div><div class="stack" style="gap:28px">' +
         d.events.map(function (e) {
           var a = areasOf(e);
-          return '<article class="stack" style="gap:10px"><div class="cal-meta"><span style="display:inline-flex;align-items:center;gap:8px;color:#004AAD"><span class="dot" aria-hidden="true" style="background:' + (DOT[a[0]] || '#004AAD') + '"></span>' + esc(a.map(function (x) { return AREAS[x]; }).join(' · ')) + '</span><span>' + esc(e.kind || '') + '</span>' +
+          return '<article class="stack cal-event" id="' + slugOf(e) + '" style="gap:10px;scroll-margin-top:110px"><div class="cal-meta"><span style="display:inline-flex;align-items:center;gap:8px;color:#004AAD"><span class="dot" aria-hidden="true" style="background:' + (DOT[a[0]] || '#004AAD') + '"></span>' + esc(a.map(function (x) { return AREAS[x]; }).join(' · ')) + '</span><span>' + esc(e.kind || '') + '</span>' +
             (e.time ? '<span>' + esc(e.time) + '</span>' : '') + (e.location ? '<span>' + esc(e.location) + '</span>' : '') + '</div>' +
             '<h3 class="serif" style="margin:0;font-weight:500;font-size:clamp(24px,2.4vw,32px);line-height:1.15;text-wrap:balance">' + esc(e.title) + '</h3>' +
             (e.image ? '<img src="' + esc(e.image) + '" alt="' + esc(e.imageAlt || e.title) + '" loading="lazy" style="display:block;width:100%;max-width:640px;height:auto;border-radius:4px">' : '') + (e.note ? '<p class="body" style="max-width:640px;white-space:pre-line">' + esc(e.note) + '</p>' : '') +
             (e.speaker ? '<div style="max-width:640px;border-left:3px solid #FECD43;padding:4px 0 4px 18px"><span class="mono" style="display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#004AAD;margin-bottom:6px">About the speaker</span><p style="margin:0 0 8px;font-size:18px;color:#033366"><strong>' + esc(e.speaker.name) + '</strong> | ' + esc(e.speaker.role) + '</p><p class="body" style="margin:0;white-space:pre-line">' + esc(e.speaker.bio) + '</p></div>' : '') +
-            '<div style="display:flex;gap:10px 22px;flex-wrap:wrap">' + (e.link ? (/^https?:/.test(e.link) ? '<a class="link" href="' + esc(e.link) + '" target="_blank" rel="noopener">' + esc(e.linkText || 'Details') + ' ↗</a>' : '<a class="link" href="' + esc(e.link) + '">' + esc(e.linkText || 'Details') + ' →</a>') : '') + (e.date.length === 10 && e.date >= todayKey ? '<a class="link" href="' + gcal(e) + '" target="_blank" rel="noopener">Add to Google Calendar ↗</a>' : '') + (e.date.length === 7 && e.date >= todayKey.slice(0, 7) ? '<a class="link" href="#newsletter" data-notify="' + esc(e.title) + '">Notify me when the date is set →</a>' : '') + '</div></article>';
+            '<div style="display:flex;gap:10px 22px;flex-wrap:wrap">' + (e.link ? (/^https?:/.test(e.link) ? '<a class="link" href="' + esc(e.link) + '" target="_blank" rel="noopener">' + esc(e.linkText || 'Details') + ' ↗</a>' : '<a class="link" href="' + esc(e.link) + '">' + esc(e.linkText || 'Details') + ' →</a>') : '') + (e.date.length === 10 && e.date >= todayKey ? '<a class="link" href="' + gcal(e) + '" target="_blank" rel="noopener">Add to Google Calendar ↗</a>' : '') + (e.date.length === 7 && e.date >= todayKey.slice(0, 7) ? '<a class="link" href="#newsletter" data-notify="' + esc(e.title) + '">Notify me when the date is set →</a>' : '') + '<button type="button" class="link copy-link" data-slug="' + slugOf(e) + '" data-month="' + e.date.slice(0, 7) + '" style="background:none;border-width:0 0 1px;cursor:pointer">Copy link</button>' + '</div></article>';
         }).join('') + '</div></div>';
     }).join('');
   }
   renderCal();
+  if (linkTarget) { var tgt = document.getElementById(linkTarget); if (tgt) { setTimeout(function () { tgt.scrollIntoView({ block: 'start' }); tgt.classList.add('cal-hit'); }, 150); } }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('.copy-link'); if (!b) return;
+    var url = location.origin + location.pathname + '?month=' + b.getAttribute('data-month') + '#' + b.getAttribute('data-slug');
+    var done = function () { var t = b.textContent; b.textContent = 'Link copied ✓'; setTimeout(function () { b.textContent = t; }, 2000); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link:', url); });
+    else window.prompt('Copy this link:', url);
+  });
   }
 
   /* ---------- Contact topics (Get Involved) ---------- */
