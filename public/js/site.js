@@ -115,13 +115,36 @@
   ];
   function renderRecaps() {
     var host = $('#recaps'); if (!host) return;
-    var rows = HIGHLIGHTS.map(function (x) {
-      return '<div class="grid" style="grid-template-columns:84px minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid #DCD5C7;align-items:baseline"><span class="mono" style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#004AAD">' + esc(x[0]) + '</span><span><span class="serif" style="display:block;font-size:20px;line-height:1.25">' + esc(x[1]) + '</span>' + (x[2] ? '<span style="display:block;margin-top:4px;font-size:14px;line-height:1.4;color:#6B7380">' + esc(x[2]) + '</span>' : '') + '</span></div>';
-    }).join('');
-    host.innerHTML = '<div class="grid" style="padding:32px 0;border-bottom:1px solid #DCD5C7;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(24px,4vw,56px)">' +
+    var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    var groups = [];
+    HIGHLIGHTS.forEach(function (x) { var m = MON.indexOf(x[0].slice(0, 3)); var g = groups.filter(function (q) { return q.m === m; })[0]; if (!g) { g = { m: m, items: [] }; groups.push(g); } g.items.push(x); });
+    groups.sort(function (p, q) { return p.m - q.m; });
+    var row = function (x) { return '<div class="grid" style="grid-template-columns:84px minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid #DCD5C7;align-items:baseline"><span class="mono" style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#004AAD">' + esc(x[0]) + '</span><span><span class="serif" style="display:block;font-size:20px;line-height:1.25">' + esc(x[1]) + '</span>' + (x[2] ? '<span style="display:block;margin-top:4px;font-size:14px;line-height:1.4;color:#6B7380">' + esc(x[2]) + '</span>' : '') + '</span></div>'; };
+    var slides = groups.map(function (g) { return '<article class="recap-slide" aria-roledescription="slide" aria-label="' + FULL[g.m] + ' 2026"><span class="mono" style="display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#6B7380;padding-bottom:10px">' + FULL[g.m] + ' 2026</span><div style="border-top:1px solid #DCD5C7">' + g.items.map(row).join('') + '</div></article>'; }).join('');
+    var chips = groups.map(function (g, i) { return '<button type="button" class="chip" data-i="' + i + '" aria-label="Show ' + FULL[g.m] + ' 2026">' + MON[g.m] + '</button>'; }).join('');
+    host.innerHTML = '<div class="grid recap-car" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(24px,4vw,56px)">' +
       '<div class="stack g14" style="align-items:flex-start"><span class="tag">Partnerships and convenings · 2026</span><h3 class="serif" style="margin:0;font-weight:500;font-size:clamp(28px,3vw,40px);line-height:1.1">Working alongside partners</h3>' +
-      '<p class="body" style="margin:0">In 2026, NNI took part in more than 35 convenings hosted by the U.S. Chamber of Commerce, National ACE, APAICS, CHLI, the Progressive Policy Institute, and others. A few highlights:</p></div>' +
-      '<div style="border-top:1px solid #DCD5C7">' + rows + '</div></div>';
+      '<p class="body" style="margin:0">In 2026, NNI took part in more than 35 convenings hosted by the U.S. Chamber of Commerce, National ACE, APAICS, CHLI, the Progressive Policy Institute, and others. Highlights by month:</p>' +
+      '<div class="recap-nav" style="margin-top:8px"><button type="button" class="chip" data-step="-1" aria-label="Earlier month">←</button>' + chips + '<button type="button" class="chip" data-step="1" aria-label="Later month">→</button></div></div>' +
+      '<div class="recap-track" tabindex="0" aria-roledescription="carousel" aria-label="Partnership highlights by month"><div class="recap-rail">' + slides + '</div></div></div>';
+    var track = host.querySelector('.recap-track'), rail = host.querySelector('.recap-rail'), btns = host.querySelectorAll('[data-i]'), cur = groups.length - 1;
+    var mark = function () {
+      rail.style.transform = 'translateX(' + (-100 * cur) + '%)';
+      [].forEach.call(rail.children, function (sl, k) { sl.setAttribute('aria-hidden', k !== cur); });
+      btns.forEach(function (b, k) { b.classList.toggle('on', k === cur); b.setAttribute('aria-pressed', k === cur); });
+      host.querySelector('[data-step="-1"]').disabled = cur === 0; host.querySelector('[data-step="1"]').disabled = cur === groups.length - 1;
+      var sl = rail.children[cur]; if (sl) track.style.height = sl.offsetHeight + 'px';
+    };
+    var go = function (i) { cur = Math.max(0, Math.min(groups.length - 1, i)); mark(); };
+    btns.forEach(function (b) { b.addEventListener('click', function () { go(+b.getAttribute('data-i')); }); });
+    host.querySelectorAll('[data-step]').forEach(function (b) { b.addEventListener('click', function () { go(cur + +b.getAttribute('data-step')); }); });
+    track.addEventListener('keydown', function (ev) { if (ev.key === 'ArrowRight') { ev.preventDefault(); go(cur + 1); } if (ev.key === 'ArrowLeft') { ev.preventDefault(); go(cur - 1); } });
+    var sx = null, sy = 0;
+    track.addEventListener('touchstart', function (ev) { sx = ev.touches[0].clientX; sy = ev.touches[0].clientY; }, { passive: true });
+    track.addEventListener('touchend', function (ev) { if (sx === null) return; var dx = ev.changedTouches[0].clientX - sx, dy = ev.changedTouches[0].clientY - sy; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1)); sx = null; });
+    window.addEventListener('resize', mark);
+    mark();
   }
   renderRecaps();
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];

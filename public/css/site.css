@@ -166,3 +166,4 @@ a.feature:hover{border-color:#004AAD;color:#033366}
 .recap-slide{flex:0 0 100%;min-width:0;padding:0 4px;box-sizing:border-box}
 .cal-event.cal-hit{animation:calhit 2.4s ease}
 @keyframes calhit{0%,40%{background:#FFF4CC;box-shadow:0 0 0 12px #FFF4CC}100%{background:transparent;box-shadow:0 0 0 12px transparent}}
+.recap-car>.recap-track{min-width:0}
