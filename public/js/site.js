@@ -342,3 +342,7 @@ document.addEventListener('click', function (ev) {
   if (note) note.textContent = 'Subscribe and we’ll email you when the date for “' + a.getAttribute('data-notify') + '” is confirmed.';
   if (email) setTimeout(function () { email.focus({ preventScroll: true }); }, 500);
 });
+// Ambient background videos: respect reduced-motion settings
+(function () {
+  try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('video[data-ambient]').forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); }); } catch (x) {}
+})();
