@@ -1,4 +1,4 @@
-# New Neighbor Initiative website — ready for GoDaddy Node.js Hosting
+# New Neighbor Initiative website: ready for GoDaddy Node.js Hosting
 
 Upload this whole folder (or this zip) in the Node.js Hosting UI. Nothing to install or build:
   package.json  name, version, main, build + start scripts

@@ -39,7 +39,7 @@
 
   if ($('#six-areas')) $('#six-areas').innerHTML = [
     ['Business Readiness', 'Strengthen operations, financial understanding, systems, positioning, and the underlying capacity required for growth.'],
-    ['Capital Access', 'Help owners identify appropriate grants, lenders, financing programs, and capital-readiness resources — and understand what must happen before applying.'],
+    ['Capital Access', 'Help owners identify appropriate grants, lenders, financing programs, and capital-readiness resources, and understand what must happen before applying.'],
     ['Technical Assistance', 'Connect businesses with qualified accounting, legal, technology, marketing, procurement, and business-support expertise when specialized help is required.'],
     ['Procurement & Market Access', 'Build understanding of registrations, licensing, certifications, supplier databases, solicitations, subcontracting, and relationships with prime contractors and institutional buyers.'],
     ['Strategic Relationships', 'Connect businesses with chambers, economic-development organizations, corporations, lenders, government programs, universities, and professional networks.'],
@@ -49,10 +49,10 @@
   }).join('');
 
   var impact = [
-    ['01', 'n-gold', 'CIVIC ACCESS', 'Communities engaging institutions directly.', [['67', 'Congressional offices engaged'], ['3', 'Communities documented']], 'NNI collected community priorities and brought them into congressional engagement — followed by briefings, outreach, and continued contact.'],
+    ['01', 'n-gold', 'CIVIC ACCESS', 'Communities engaging institutions directly.', [['67', 'Congressional offices engaged'], ['3', 'Communities documented']], 'NNI collected community priorities and brought them into congressional engagement, followed by briefings, outreach, and continued contact.'],
     ['02', 'n-blue', 'EMERGING LEADERS', 'Young people gaining real responsibility.', [['31', 'Youth leaders in program roles'], ['4', 'Years on the Hill']], 'Student volunteers moderated sessions, coordinated speakers, and supported outreach to congressional offices for the Lunar New Year program.'],
-    ['03', 'n-navy', 'ECONOMIC OPPORTUNITY', 'Businesses turning available resources into action.', [['58+', 'Businesses assisted', 'Owners receiving targeted navigation or support'], ['100+', 'Connections completed', 'Referrals to lenders, technical-assistance providers, procurement programs, or partners'], ['300+', 'Opportunities accessed', 'Grants, financing, training, procurement, certifications, or networks'], ['30+', 'Strategies implemented', 'Operational, financial, market, technology, or growth actions']], 'Measured by what businesses do next — not attendance alone — and reported only when records can verify it.'],
-    ['04', 'n-blue', 'INSTITUTIONAL PARTNERSHIPS', 'Relationships across every sector.', [['21', 'Partner organizations'], ['6', 'Sectors: government, nonprofit, business, university, diplomatic, community']], 'Programs are co-hosted with public offices, embassies, universities, and community organizations — not delivered alone.']
+    ['03', 'n-navy', 'ECONOMIC OPPORTUNITY', 'Businesses turning available resources into action.', [['58+', 'Businesses assisted', 'Owners receiving targeted navigation or support'], ['100+', 'Connections completed', 'Referrals to lenders, technical-assistance providers, procurement programs, or partners'], ['300+', 'Opportunities accessed', 'Grants, financing, training, procurement, certifications, or networks'], ['30+', 'Strategies implemented', 'Operational, financial, market, technology, or growth actions']], 'Measured by what businesses do next, not attendance alone, and reported only when records can verify it.'],
+    ['04', 'n-blue', 'INSTITUTIONAL PARTNERSHIPS', 'Relationships across every sector.', [['21', 'Partner organizations'], ['6', 'Sectors: government, nonprofit, business, university, diplomatic, community']], 'Programs are co-hosted with public offices, embassies, universities, and community organizations, not delivered alone.']
   ];
   if ($('#impact-blocks')) $('#impact-blocks').innerHTML = impact.map(function (b) {
     var stats = b[4].map(function (s) {
@@ -272,7 +272,7 @@
       var kind = form.getAttribute('data-form') || 'Website form';
       if (form.id === 'contact-form') kind += ': ' + TOPIC_LABEL[topic];
       var data = {}; Array.prototype.forEach.call(form.elements, function (el) { if (el.name && el.name !== '_gotcha' && el.value) data[el.name] = el.value; });
-      data._subject = 'nneighbor.org — ' + kind; data.form = kind;
+      data._subject = 'nneighbor.org: ' + kind; data.form = kind;
       var btn = form.querySelector('[type=submit]');
       if (kind.indexOf('Newsletter') === 0 && CFG.mailchimpUrl) {
         // Mailchimp JSONP signup (works from a static site, no server needed)
@@ -287,8 +287,8 @@
         var tag = document.createElement('script');
         var done = function (msg) { btn.disabled = false; if (note) note.innerHTML = msg; try { delete window[cb]; } catch (x) { window[cb] = undefined; } tag.remove(); };
         window[cb] = function (r) {
-          if (r && r.result === 'success') { form.reset(); done('Thank you — please check your inbox to confirm your subscription.'); }
-          else { var msg = (r && r.msg ? String(r.msg).replace(/^\d+ - /, '') : ''); done(/already subscribed/i.test(msg) ? 'You’re already subscribed — thank you!' : 'Sorry, that didn’t work. ' + msg.replace(/<[^>]*>/g, '') + (CFG.newsletterPage ? ' You can also <a href="' + CFG.newsletterPage + '" target="_blank" rel="noopener">subscribe on our Mailchimp page ↗</a>.' : '')); }
+          if (r && r.result === 'success') { form.reset(); done('Thank you! Please check your inbox to confirm your subscription.'); }
+          else { var msg = (r && r.msg ? String(r.msg).replace(/^\d+ - /, '') : ''); done(/already subscribed/i.test(msg) ? 'You’re already subscribed. Thank you!' : 'Sorry, that didn’t work. ' + msg.replace(/<[^>]*>/g, '') + (CFG.newsletterPage ? ' You can also <a href="' + CFG.newsletterPage + '" target="_blank" rel="noopener">subscribe on our Mailchimp page ↗</a>.' : '')); }
         };
         tag.onerror = function () { done(CFG.newsletterPage ? 'Sorry, that didn’t go through. Please <a href="' + CFG.newsletterPage + '" target="_blank" rel="noopener">subscribe on our Mailchimp page ↗</a>.' : 'Sorry, that didn’t go through. Please email us at <a href="mailto:' + EMAIL + '">' + EMAIL + '</a>.'); };
         tag.src = u + '&' + parts.join('&') + '&c=' + cb;
@@ -298,7 +298,7 @@
       if (CFG.formEndpoint) {
         btn.disabled = true; if (note) note.textContent = 'Sending…';
         fetch(CFG.formEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data) })
-          .then(function (r) { if (!r.ok) throw new Error(r.status); form.reset(); if (note) note.textContent = kind.indexOf('Newsletter') === 0 ? 'Thank you — you’re subscribed.' : 'Thank you. We received your message and will be in touch.'; })
+          .then(function (r) { if (!r.ok) throw new Error(r.status); form.reset(); if (note) note.textContent = kind.indexOf('Newsletter') === 0 ? 'Thank you, you’re subscribed.' : 'Thank you. We received your message and will be in touch.'; })
           .catch(function () { if (note) note.innerHTML = 'Sorry, that didn’t send. Please email us at <a href="mailto:' + EMAIL + '">' + EMAIL + '</a>.'; })
           .then(function () { btn.disabled = false; });
       } else {
