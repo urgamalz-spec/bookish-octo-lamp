@@ -167,3 +167,5 @@ a.feature:hover{border-color:#004AAD;color:#033366}
 .cal-event.cal-hit{animation:calhit 2.4s ease}
 @keyframes calhit{0%,40%{background:#FFF4CC;box-shadow:0 0 0 12px #FFF4CC}100%{background:transparent;box-shadow:0 0 0 12px transparent}}
 .recap-car>.recap-track{min-width:0}
+.rowlist>a{display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid rgba(252,251,248,.16);align-items:baseline;color:inherit}
+.rowlist>a:hover .serif{text-decoration:underline;text-underline-offset:4px}
