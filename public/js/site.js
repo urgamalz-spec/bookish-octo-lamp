@@ -4,6 +4,20 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 
+  // Format event descriptions: paragraphs, short headings ("What you will learn:"), bullet lists, bold lead-ins
+  var fmtNote = function (txt) {
+    var lead = function (p) { var m = /^([^.:!?]{3,60}):\s+(.+)$/.exec(p); return m ? '<strong>' + esc(m[1]) + ':</strong> ' + esc(m[2]) : esc(p); };
+    var list = function (ls) { return '<ul>' + ls.map(function (l) { return '<li>' + lead(l.replace(/^[•\-*]\s*/, '')) + '</li>'; }).join('') + '</ul>'; };
+    return String(txt).split(/\n\s*\n/).map(function (b) {
+      var ls = b.split('\n').map(function (l) { return l.trim(); }).filter(Boolean); if (!ls.length) return '';
+      var out = '';
+      if (ls.length > 1 && /[:?]$/.test(ls[0]) && ls[0].length < 70) { out += '<p class="ev-h">' + esc(ls[0]) + '</p>'; ls = ls.slice(1); }
+      else if (ls.length === 1 && /[:?]$/.test(ls[0]) && ls[0].length < 40) return '<p class="ev-h">' + esc(ls[0]) + '</p>';
+      if (ls.every(function (l) { return /^[•\-*]\s/.test(l); })) return out + list(ls);
+      return out + ls.map(function (l) { return '<p>' + lead(l) + '</p>'; }).join('');
+    }).join('');
+  };
+
   /* ---------- Photo slots: show assets/photos/<slot>.jpg (or .png/.webp) if present ---------- */
   $$('.slot[data-slot]').forEach(function (el) {
     var id = el.getAttribute('data-slot');
@@ -227,8 +241,8 @@
           return '<article class="stack cal-event" id="' + slugOf(e) + '" style="gap:10px;scroll-margin-top:110px"><div class="cal-meta"><span style="display:inline-flex;align-items:center;gap:8px;color:#004AAD"><span class="dot" aria-hidden="true" style="background:' + (DOT[a[0]] || '#004AAD') + '"></span>' + esc(a.map(function (x) { return AREAS[x]; }).join(' · ')) + '</span><span>' + esc(e.kind || '') + '</span>' +
             (e.time ? '<span>' + esc(e.time) + '</span>' : '') + (e.location ? '<span>' + esc(e.location) + '</span>' : '') + '</div>' +
             '<h3 class="serif" style="margin:0;font-weight:500;font-size:clamp(24px,2.4vw,32px);line-height:1.15;text-wrap:balance">' + esc(e.title) + '</h3>' +
-            (e.image ? '<img src="' + esc(e.image) + '" alt="' + esc(e.imageAlt || e.title) + '" loading="lazy" style="display:block;width:100%;max-width:640px;height:auto;border-radius:4px">' : '') + (e.note ? '<p class="body" style="max-width:640px;white-space:pre-line">' + esc(e.note) + '</p>' : '') +
-            (e.speaker ? '<div style="max-width:640px;border-left:3px solid #FECD43;padding:4px 0 4px 18px"><span class="mono" style="display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#004AAD;margin-bottom:6px">About the speaker</span><p style="margin:0 0 8px;font-size:18px;color:#033366"><strong>' + esc(e.speaker.name) + '</strong> | ' + esc(e.speaker.role) + '</p>' + (e.speaker.bio ? '<p class="body" style="margin:0;white-space:pre-line">' + esc(e.speaker.bio) + '</p>' : '') + '</div>' : '') +
+            (e.image ? '<img src="' + esc(e.image) + '" alt="' + esc(e.imageAlt || e.title) + '" loading="lazy" style="display:block;width:100%;max-width:640px;height:auto;border-radius:4px">' : '') + (e.note ? '<div class="ev-note">' + fmtNote(e.note) + '</div>' : '') +
+            (e.speaker ? '<div style="max-width:640px;border-left:3px solid #FECD43;padding:4px 0 4px 18px"><span class="mono" style="display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#004AAD;margin-bottom:6px">About the speaker</span><p style="margin:0 0 8px;font-size:18px;color:#033366"><strong>' + esc(e.speaker.name) + '</strong> | ' + esc(e.speaker.role) + '</p>' + (e.speaker.bio ? '<div class="ev-note">' + fmtNote(e.speaker.bio) + '</div>' : '') + '</div>' : '') +
             '<div style="display:flex;gap:10px 22px;flex-wrap:wrap">' + (e.link ? (/^https?:/.test(e.link) ? '<a class="link" href="' + esc(e.link) + '" target="_blank" rel="noopener">' + esc(e.linkText || 'Details') + ' ↗</a>' : '<a class="link" href="' + esc(e.link) + '">' + esc(e.linkText || 'Details') + ' →</a>') : '') + (e.date.length === 10 && e.date >= todayKey ? '<a class="link" href="' + gcal(e) + '" target="_blank" rel="noopener">Add to Google Calendar ↗</a>' : '') + (e.date.length === 7 && e.date >= todayKey.slice(0, 7) ? '<a class="link" href="#newsletter" data-notify="' + esc(e.title) + '">Notify me when the date is set →</a>' : '') + '<button type="button" class="link copy-link" data-slug="' + slugOf(e) + '" data-month="' + e.date.slice(0, 7) + '" style="background:none;border-width:0 0 1px;cursor:pointer">Copy link</button>' + '</div></article>';
         }).join('') + '</div></div>';
     }).join('');
